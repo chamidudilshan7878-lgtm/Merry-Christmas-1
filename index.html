@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Merry Christmas</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #0b0d10;
+      color: #f5f5f5;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .container {
+      text-align: center;
+      padding: 24px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .title {
+      font-size: clamp(2.4rem, 8vw, 5.2rem);
+      font-weight: 700;
+      letter-spacing: 2px;
+      color: #ffffff;
+      opacity: 0;
+      transform: translateY(24px) scale(0.95);
+      animation: revealTitle 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .subtitle {
+      margin-top: 12px;
+      font-size: 1rem;
+      color: #a1a1aa;
+      opacity: 0;
+      animation: fadeIn 1s ease 0.4s forwards;
+    }
+
+    .sound-note {
+      margin-top: 20px;
+      display: inline-block;
+      padding: 8px 14px;
+      border: 1px solid #27272a;
+      border-radius: 999px;
+      background: #14171c;
+      color: #d4d4d8;
+      font-size: 0.85rem;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .sound-note.show {
+      opacity: 1;
+    }
+
+    .snow {
+      position: fixed;
+      top: -10px;
+      color: rgba(255, 255, 255, 0.35);
+      user-select: none;
+      pointer-events: none;
+      animation: fall linear infinite;
+    }
+
+    @keyframes revealTitle {
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes fadeIn {
+      to {
+        opacity: 1;
+      }
+    }
+
+    @keyframes fall {
+      to {
+        transform: translateY(105vh);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1 class="title">Merry Christmas</h1>
+    <p class="subtitle">Wishing you peace, warmth, and joy</p>
+    <div id="soundNote" class="sound-note">Tap anywhere to play sound</div>
+  </div>
+
+  <!-- ඔයාගේ audio file එක (33667.mp3) මේ HTML file එක තියෙන folder එකේම තියන්න -->
+  <audio id="christmasAudio" src="33667.mp3" autoplay loop playsinline></audio>
+
+  <script>
+    const audio = document.getElementById("christmasAudio");
+    const soundNote = document.getElementById("soundNote");
+
+    async function tryPlayAudio() {
+      try {
+        audio.currentTime = 0;
+        await audio.play();
+        soundNote.classList.remove("show");
+      } catch (err) {
+        soundNote.classList.add("show");
+      }
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      tryPlayAudio();
+    });
+
+    document.addEventListener("click", () => {
+      if (audio.paused) {
+        tryPlayAudio();
+      }
+    });
+
+    document.addEventListener("touchstart", () => {
+      if (audio.paused) {
+        tryPlayAudio();
+      }
+    }, { passive: true });
+
+    // සරල snow effect එකක්
+    const flakesCount = 24;
+    for (let i = 0; i < flakesCount; i++) {
+      const flake = document.createElement("div");
+      flake.className = "snow";
+      flake.textContent = "•";
+      flake.style.left = Math.random() * 100 + "vw";
+      flake.style.fontSize = (10 + Math.random() * 14) + "px";
+      flake.style.animationDuration = (6 + Math.random() * 8) + "s";
+      flake.style.animationDelay = (Math.random() * 5) + "s";
+      document.body.appendChild(flake);
+    }
+  </script>
+</body>
+</html>
