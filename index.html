@@ -11,83 +11,73 @@
       padding: 0;
     }
 
-    body {
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+    html, body {
+      width: 100%;
+      height: 100%;
+      min-height: 100dvh;
       background: #0b0d10;
       color: #f5f5f5;
       font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
       overflow: hidden;
-      cursor: pointer;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
     }
 
     .container {
       text-align: center;
-      padding: 24px 24px 96px;
+      padding: 24px;
       position: relative;
       z-index: 2;
+      margin-bottom: 48px;
     }
 
     .title {
-      font-size: clamp(2.4rem, 8vw, 5.2rem);
-      font-weight: 700;
+      font-size: clamp(2.5rem, 8.5vw, 5.4rem);
+      font-weight: 800;
       letter-spacing: 2px;
       color: #ffffff;
       opacity: 0;
       transform: translateY(24px) scale(0.95);
-      animation: revealTitle 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation: revealTitle 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
     .subtitle {
       margin-top: 12px;
-      font-size: 1rem;
+      font-size: clamp(0.95rem, 3vw, 1.15rem);
       color: #a1a1aa;
       opacity: 0;
-      animation: fadeIn 1s ease 0.4s forwards;
-    }
-
-    .sound-note {
-      margin-top: 20px;
-      display: inline-block;
-      padding: 8px 14px;
-      border: 1px solid #27272a;
-      border-radius: 999px;
-      background: #14171c;
-      color: #d4d4d8;
-      font-size: 0.85rem;
-      opacity: 0;
-      transition: opacity 0.3s ease;
-    }
-
-    .sound-note.show {
-      opacity: 1;
+      animation: fadeIn 0.9s ease 0.35s forwards;
     }
 
     .powered-by {
       position: fixed;
       left: 0;
       right: 0;
-      bottom: 24px;
+      bottom: 28px;
+      padding: 0 16px;
       text-align: center;
-      font-size: clamp(1.25rem, 4vw, 2.1rem);
-      font-weight: 700;
-      letter-spacing: 0.6px;
-      color: #e4e4e7;
-      z-index: 3;
+      font-size: clamp(1.45rem, 5.2vw, 2.5rem);
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      color: #ffffff;
+      z-index: 10;
       pointer-events: none;
-      opacity: 0;
-      transform: translateY(14px);
-      animation: revealFooter 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.35s forwards;
+      opacity: 1;
     }
 
     .snow {
       position: fixed;
-      top: -10px;
+      top: -12px;
       color: rgba(255, 255, 255, 0.35);
       user-select: none;
       pointer-events: none;
+      z-index: 1;
       animation: fall linear infinite;
     }
 
@@ -95,13 +85,6 @@
       to {
         opacity: 1;
         transform: translateY(0) scale(1);
-      }
-    }
-
-    @keyframes revealFooter {
-      to {
-        opacity: 1;
-        transform: translateY(0);
       }
     }
 
@@ -122,43 +105,41 @@
   <div class="container">
     <h1 class="title">Merry Christmas</h1>
     <p class="subtitle">Wishing you peace, warmth, and joy</p>
-    <div id="soundNote" class="sound-note">Tap anywhere to play sound</div>
   </div>
 
   <div class="powered-by">Powered By Chamidu Dilshan</div>
 
-  <!-- ඔයාගේ audio file එක (33667.mp3) මේ HTML file එක තියෙන folder එකේම තියන්න -->
-  <audio id="christmasAudio" src="33667.mp3" autoplay loop playsinline></audio>
+  <audio id="christmasAudio" src="33667.mp3" preload="auto" autoplay loop playsinline></audio>
 
   <script>
     const audio = document.getElementById("christmasAudio");
-    const soundNote = document.getElementById("soundNote");
 
-    async function tryPlayAudio() {
+    async function forcePlaySound() {
+      if (!audio) return;
       try {
-        audio.currentTime = 0;
+        audio.muted = false;
+        audio.volume = 1.0;
         await audio.play();
-        soundNote.classList.remove("show");
-      } catch (err) {
-        soundNote.classList.add("show");
+      } catch (e) {
+        try {
+          audio.muted = true;
+          await audio.play();
+          audio.muted = false;
+        } catch (err) {}
       }
     }
 
-    window.addEventListener("DOMContentLoaded", () => {
-      tryPlayAudio();
-    });
+    window.addEventListener("load", forcePlaySound);
+    document.addEventListener("DOMContentLoaded", forcePlaySound);
 
-    document.addEventListener("click", () => {
-      if (audio.paused) {
-        tryPlayAudio();
-      }
+    const unlockEvents = ["pointerdown", "touchstart", "click", "keydown", "scroll"];
+    unlockEvents.forEach((evt) => {
+      window.addEventListener(evt, () => {
+        if (audio && (audio.paused || audio.muted)) {
+          forcePlaySound();
+        }
+      }, { passive: true });
     });
-
-    document.addEventListener("touchstart", () => {
-      if (audio.paused) {
-        tryPlayAudio();
-      }
-    }, { passive: true });
 
     const flakesCount = 24;
     for (let i = 0; i < flakesCount; i++) {
