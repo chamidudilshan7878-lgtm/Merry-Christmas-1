@@ -25,7 +25,7 @@
 
     .container {
       text-align: center;
-      padding: 24px;
+      padding: 24px 24px 96px;
       position: relative;
       z-index: 2;
     }
@@ -65,6 +65,23 @@
       opacity: 1;
     }
 
+    .powered-by {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 24px;
+      text-align: center;
+      font-size: clamp(1.25rem, 4vw, 2.1rem);
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      color: #e4e4e7;
+      z-index: 3;
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(14px);
+      animation: revealFooter 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.35s forwards;
+    }
+
     .snow {
       position: fixed;
       top: -10px;
@@ -78,6 +95,13 @@
       to {
         opacity: 1;
         transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes revealFooter {
+      to {
+        opacity: 1;
+        transform: translateY(0);
       }
     }
 
@@ -100,6 +124,8 @@
     <p class="subtitle">Wishing you peace, warmth, and joy</p>
     <div id="soundNote" class="sound-note">Tap anywhere to play sound</div>
   </div>
+
+  <div class="powered-by">Powered By Chamidu Dilshan</div>
 
   <!-- ඔයාගේ audio file එක (33667.mp3) මේ HTML file එක තියෙන folder එකේම තියන්න -->
   <audio id="christmasAudio" src="33667.mp3" autoplay loop playsinline></audio>
@@ -134,7 +160,6 @@
       }
     }, { passive: true });
 
-    // සරල snow effect එකක්
     const flakesCount = 24;
     for (let i = 0; i < flakesCount; i++) {
       const flake = document.createElement("div");
