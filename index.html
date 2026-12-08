@@ -73,6 +73,75 @@
       animation: fall linear infinite;
     }
 
+    .popup-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 50;
+      transition: opacity 0.25s ease;
+    }
+
+    .popup-overlay.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .popup-box {
+      width: 100%;
+      max-width: 440px;
+      background: #14171c;
+      border: 1px solid #2b2f36;
+      border-radius: 18px;
+      padding: 36px 24px 28px;
+      text-align: center;
+      position: relative;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+    }
+
+    .close-btn {
+      position: absolute;
+      top: 12px;
+      right: 14px;
+      width: 38px;
+      height: 38px;
+      border: 1px solid #2e323b;
+      border-radius: 50%;
+      background: #1d2128;
+      color: #ffffff;
+      font-size: 1.25rem;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .popup-text {
+      font-size: clamp(1.35rem, 4.8vw, 1.85rem);
+      font-weight: 800;
+      color: #ffffff;
+      margin-bottom: 22px;
+      line-height: 1.3;
+    }
+
+    .channel-btn {
+      display: inline-block;
+      width: 100%;
+      padding: 15px 20px;
+      border-radius: 12px;
+      background: #ffffff;
+      color: #0b0d10;
+      font-size: clamp(1.05rem, 4vw, 1.3rem);
+      font-weight: 800;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+    }
+
     @keyframes revealTitle {
       to {
         opacity: 1;
@@ -88,42 +157,49 @@
   </style>
 </head>
 <body>
+  <div id="popupOverlay" class="popup-overlay" role="dialog" aria-modal="true">
+    <div class="popup-box">
+      <button id="closePopupBtn" class="close-btn" type="button" aria-label="Close">✕</button>
+      <div class="popup-text">Join our WhatsApp Channel</div>
+      <!-- ඔයාගේ WhatsApp Channel link එක පහළ href="" ඇතුළට දාන්න -->
+      <a id="followChannelBtn" class="channel-btn" href="https://whatsapp.com/channel/" target="_blank" rel="noopener noreferrer">
+        Follow whatsapp channel
+      </a>
+    </div>
+  </div>
+
   <div class="container">
     <h1 class="title">Fuck</h1>
   </div>
 
   <div class="powered-by">Powered By Chamidu Dilshan</div>
 
-  <audio id="christmasAudio" src="33667.mp3" preload="auto" autoplay loop playsinline></audio>
+  <audio id="christmasAudio" src="33667.mp3" preload="auto" loop playsinline></audio>
 
   <script>
     const audio = document.getElementById("christmasAudio");
+    const popupOverlay = document.getElementById("popupOverlay");
+    const closePopupBtn = document.getElementById("closePopupBtn");
+    const followChannelBtn = document.getElementById("followChannelBtn");
 
-    async function forcePlaySound() {
+    async function playSoundNow() {
       if (!audio) return;
       try {
         audio.muted = false;
         audio.volume = 1.0;
         await audio.play();
-      } catch (e) {
-        try {
-          audio.muted = true;
-          await audio.play();
-          audio.muted = false;
-        } catch (err) {}
-      }
+      } catch (e) {}
     }
 
-    window.addEventListener("load", forcePlaySound);
-    document.addEventListener("DOMContentLoaded", forcePlaySound);
+    closePopupBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      popupOverlay.classList.add("hidden");
+      playSoundNow();
+    });
 
-    const unlockEvents = ["pointerdown", "touchstart", "click", "keydown", "scroll"];
-    unlockEvents.forEach((evt) => {
-      window.addEventListener(evt, () => {
-        if (audio && (audio.paused || audio.muted)) {
-          forcePlaySound();
-        }
-      }, { passive: true });
+    followChannelBtn.addEventListener("click", () => {
+      popupOverlay.classList.add("hidden");
+      playSoundNow();
     });
 
     const flakesCount = 24;
